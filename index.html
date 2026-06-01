@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Voting Pemilihan OSIS + Admin Dashboard</title>
+    <style>
+        /* GLOBAL STYLES & GLASSMORPHISM CONFIG */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; 
+        }
+        
+        body { 
+            background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 100%);
+            color: #f8fafc; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh; 
+            padding: 20px; 
+            overflow-x: hidden;
+        }
+
+        /* PREMIUM GLASS CONTAINER */
+        .container { 
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            width: 100%; 
+            max-width: 440px; 
+            border-radius: 28px; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); 
+            padding: 40px 28px; 
+            margin: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        /* FLOATING ADMIN BUTTON ACCENT */
+        .btn-admin-gate {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 50;
+            transition: all 0.2s;
+        }
+        .btn-admin-gate:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+        }
+
+        /* PAGE CONTROL WITH SMOOTH GLIDE ANIMATION */
+        .page { display: none; }
+        .page.active { 
+            display: block; 
+            animation: glideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes glideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* TYPOGRAPHY WITH NEON ACCENT */
+        h2 { 
+            text-align: center; 
+            margin-bottom: 6px; 
+            color: #ffffff; 
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            text-align: center; 
+            font-size: 13.5px; 
+            margin-bottom: 32px; 
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* CYBER FORM FIELDS */
+        .form-group { margin-bottom: 22px; }
+        
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            font-size: 11px; 
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        input, textarea, select { 
+            width: 100%; 
+            padding: 14px 18px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 14px; 
+            font-size: 14px; 
+            color: #ffffff;
+            background: rgba(15, 23, 42, 0.6);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+        }
+
+        textarea { resize: vertical; min-height: 80px; }
+
+        /* OTP INPUT GROUP */
+        .otp-container { 
+            display: flex; 
+            gap: 12px; 
+        }
+        
+        .otp-container input { flex: 1; }
+        
+        .btn-request { 
+            width: auto; 
+            white-space: nowrap; 
+            padding: 0 20px; 
+            background: linear-gradient(135deg, #475569 0%, #334155 100%);
+            color: #ffffff;
+            font-size: 13px; 
+            margin-top: 0; 
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .btn-request:hover { 
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            transform: translateY(-1px); 
+        }
+
+        /* GRADIENT BUTTONS WITH NEON GLOW */
+        button { 
+            width: 100%; 
+            padding: 16px; 
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white; 
+            border: none; 
+            border-radius: 16px; 
+            font-size: 16px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            margin-top: 14px; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+        
+        button:active { transform: translateY(1px); }
+
+        /* NAVIGATION LINK STYLES */
+        .switch-link { 
+            text-align: center; 
+            margin-top: 28px; 
+            font-size: 14px; 
+            color: #94a3b8; 
+        }
+        
+        .switch-link a { 
+            color: #818cf8; 
+            text-decoration: none; 
+            font-weight: 700; 
+            cursor: pointer; 
+            margin-left: 5px;
+            padding: 6px 10px;
+            display: inline-block;
+            transition: color 0.2s;
+        }
+        
+        .switch-link a:hover { color: #a5b4fc; text-decoration: underline; }
+
+        /* PASLON LUXURY CARD DESIGN */
+        .paslon-card { 
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            border-radius: 20px; 
+            padding: 24px; 
+            margin-bottom: 24px; 
+            text-align: center; 
+            transition: all 0.3s ease;
+        }
+        
+        .paslon-card img { 
+            width: 110px; 
+            height: 110px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            background: #1e293b; 
+            margin-bottom: 16px; 
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            padding: 4px;
+        }
+        
+        .paslon-title { 
+            font-weight: 800; 
+            font-size: 20px; 
+            margin-bottom: 10px; 
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+        
+        .visi-misi { 
+            font-size: 13.5px; 
+            color: #cbd5e1; 
+            background: rgba(30, 41, 59, 0.6); 
+            padding: 16px; 
+            border-radius: 14px; 
+            margin: 14px 0 20px 0; 
+            text-align: left; 
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .btn-pilih { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); 
+        }
+
+        /* REALTIME CHART COMPONENT */
+        .chart-item {
+            margin-bottom: 18px;
+            background: rgba(15, 23, 42, 0.3);
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .chart-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .bar-outer {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .bar-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            border-radius: 20px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* VOTER LIST COMPONENT */
+        .voter-list-container {
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 14px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+        .voter-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .voter-item:last-child {
+            border-bottom: none;
+        }
+        .voter-name { color: #ffffff; font-weight: 600; }
+        .voter-badge { color: #818cf8; font-size: 11px; background: rgba(99, 102, 241, 0.1); padding: 2px 6px; border-radius: 6px; }
+
+        /* GLOSSY BLUR POP-UP MODAL */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(15, 23, 42, 0.75); 
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px; 
+            z-index: 999;
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content { 
+            background: #1e293b; 
+            padding: 32px 24px; 
+            border-radius: 24px; 
+            max-width: 380px; 
+            width: 100%; 
+            text-align: center; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            animation: modalZoom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalZoom {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal-btns { 
+            display: flex; 
+            gap: 14px; 
+            margin-top: 24px; 
+        }
+        
+        .btn-cancel { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); 
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3); 
+        }
+
+        /* SUCCESS COMPONENT */
+        .success-icon { 
+            font-size: 48px; 
+            color: #10b981; 
+            margin-bottom: 24px; 
+            background: rgba(16, 185, 129, 0.1);
+            width: 84px;
+            height: 84px;
+            line-height: 84px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .warning-tag {
+            font-size: 12.5px; 
+            color: #fdba74; 
+            background: rgba(254, 215, 170, 0.1); 
+            padding: 12px; 
+            border-radius: 12px; 
+            margin-top: 14px;
+            line-height: 1.5;
+            border: 1px solid rgba(253, 186, 116, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- RE-DESIGNED ADMIN ACCESS ACCENT -->
+    <div class="btn-admin-gate" onclick="gantiHalaman('page-admin-login')" title="Masuk Halaman Admin">⚙️</div>
+
+    <!-- MAIN FORM: LOGIN CONSOLE -->
+    <div id="page-login" class="page active">
+        <h2>Login E-Voting</h2>
+        <p class="subtitle">Berikan hak suara Anda secara aman lewat enkripsi digital bilik suara.</p>
+        
+        <div class="form-group">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" placeholder="Masukkan Username Anda">
+        </div>
+        <div class="form-group">
+            <label for="login-nisn">NISN Siswa</label>
+            <input type="number" id="login-nisn" placeholder="Masukkan NISN Anda">
+        </div>
+        <div class="form-group">
+            <label for="login-otp">Kode OTP / Token</label>
+            <div class="otp-container">
+                <input type="text" id="login-otp" placeholder="Klik 'Minta OTP'" readonly style="background: rgba(15, 23, 42, 0.4); color: #94a3b8; cursor: not-allowed;">
+                <button class="btn-request" onclick="mintaOTP()">Minta OTP</button>
+            </div>
+        </div>
+        <button onclick="prosesLogin()">Validasi & Masuk</button>
+        <div class="switch-link">
+            Belum punya akun? <a href="javascript:void(0);" onclick="gantiHalaman('page-register')">Bikin Akun Baru</a>
+        </div>
+    </div>
+
+    <!-- FORM 2: DATABASE REGISTER -->
+    <div id="page-register" class="page">
+        <h2>Bikin Akun Baru</h2>
+        <p class="subtitle">Buat kombinasi NISN dan Username baru Anda langsung ke sistem DPT.</p>
+        
+        <div class="form-group">
+            <label for="reg-nisn">Buat / Masukkan NISN Anda</label>
+            <input type="number" id="reg-nisn" placeholder="Contoh: 12345678">
+        </div>
+        <div class="form-group">
+            <label for="reg-username">Buat Username Baru</label>
+            <input type="text" id="reg-username" placeholder="Contoh: user_baru">
+        </div>
+        <button onclick="prosesRegister()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);">Daftar Akun</button>
+        <div class="switch-link">
+            Sudah punya akun? <a href="javascript:void(0);" onclick="gantiHalaman('page-login')">Login Kembali</a>
+        </div>
+    </div>
+
+    <!-- VOTING GROUND: INTERACTIVE CARD LIST -->
+    <div id="page-utama" class="page">
+        <h2>Bilik Suara Digital</h2>
+        <p class="subtitle">Gunakan hak pilih Anda secara bebas, rahasia, jujur, dan adil.</p>
+        
+        <div id="wrapper-paslon-client"></div>
+    </div>
+
+    <!-- FINISH STATE -->
+    <div id="page-selesai" class="page" style="text-align: center; padding: 10px 0;">
+        <div class="success-icon">✓</div>
+        <h2>Pilihan Terkunci!</h2>
+        <p style="margin: 14px 0 24px 0; color: #94a3b8; font-size: 15px; line-height: 1.6;">Terima kasih atas kontribusi Anda dalam membangun masa depan demokrasi sekolah.</p>
+        <div class="visi-misi" style="text-align: center; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 16px;">
+            Token akses & OTP Anda telah dimusnahkan secara permanen.
+        </div>
+        <p style="font-size: 13px; color: #64748b; margin-top: 28px;">Mengalihkan kembali ke gerbang utama dalam <span id="countdown" style="font-weight: 800; color: #ef4444;">5</span> detik...</p>
+    </div>
+
+    <!-- SYSTEM PORTAL CORE: ADMIN LOGIN -->
+    <div id="page-admin-login" class="page">
+        <h2>Admin Gateway</h2>
+        <p class="subtitle">Gunakan kredensial enkripsi khusus pengurus DPT Pusat.</p>
+        <div class="form-group">
+            <label>Admin Username</label>
+            <input type="text" id="admin-user" placeholder="Default: admin">
+        </div>
+        <div class="form-group">
+            <label>Admin Password</label>
+            <input type="password" id="admin-pass" placeholder="Default: admin123">
+        </div>
+        <button onclick="prosesLoginAdmin()" style="background: linear-gradient(135deg, #ca8a04 0%, #a16207 100%); box-shadow: 0 4px 14px rgba(234, 179, 8, 0.3);">Buka Konsol Kontrol</button>
+        <div class="switch-link">
+            <a href="javascript:void(0);" onclick="gantiHalaman('page-login')">Kembali ke Login Siswa</a>
+        </div>
+    </div>
+
+    <!-- MONITOR PANEL & CONTROL ENGINE -->
+    <div id="page-admin-dashboard" class="page">
+        <h2>Dashboard Admin</h2>
+        <p class="subtitle" style="margin-bottom: 20px;">Hasil hitung cepat perolehan suara & panel penyuntingan data.</p>
+        
+        <h3 style="font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; margin-bottom: 12px;">📊 Live Quick Count</h3>
+        <div id="wrapper-chart" style="margin-bottom: 20px;"></div>
+
+        <h3 style="font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; margin-bottom: 12px;">👥 Daftar Pemilih (Log Voting)</h3>
+        <div id="wrapper-voters" class="voter-list-container" style="margin-bottom: 30px;"></div>
+
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px;">
+
+        <h3 style="font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; margin-bottom: 12px;">✏️ Sunting Paslon</h3>
+        
+        <div class="form-group">
+            <label>Pilih Paslon Yang Mau Diedit</label>
+            <select id="select-edit-paslon" onchange="sinkronisasiFormEdit()">
+                <option value="0">Paslon 01</option>
+                <option value="1">Paslon 02</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Nama Paslon</label>
+            <input type="text" id="edit-nama-paslon">
+        </div>
+        <div class="form-group">
+            <label>URL Link Foto (Bisa Link Internet/Base64)</label>
+            <input type="text" id="edit-foto-paslon">
+        </div>
+        <div class="form-group">
+            <label>Visi Paslon</label>
+            <textarea id="edit-visi-paslon"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Misi Paslon</label>
+            <textarea id="edit-misi-paslon"></textarea>
+        </div>
+
+        <button onclick="simpanPerubahanPaslon()" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);">Simpan Pembaruan</button>
+        <button onclick="logoutAdmin()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; margin-top: 10px; box-shadow: none;">Keluar Panel Admin</button>
+    </div>
+</div>
+
+<!-- BLOCK DIALOG: CONFIRMATION BOX -->
+<div id="modal-konfirmasi" class="modal">
+    <div class="modal-content">
+        <h3 style="font-size: 19px; margin-bottom: 14px; color: #ffffff; font-weight: 800;">Konfirmasi Pilihan</h3>
+        <p id="konfirmasi-text" style="font-size: 15px; color: #cbd5e1; line-height: 1.6;">Apakah Anda yakin ingin memilih Paslon?</p>
+        <div class="warning-tag">
+            Deklarasi: Tindakan ini tidak dapat dianulir. Token enkripsi Anda akan langsung hangus setelah data terkirim.
+        </div>
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="tutupKonfirmasi()">Batal</button>
+            <button class="btn-pilih" id="btn-submit-fix" onclick="submitSuara()" style="margin-top:0; width:100%;">Ya, Kirim</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // LOCAL DATA STORAGE ENGINE
+    const databaseDPT = [];
+    const historyVoting = []; 
+    
+    const dataPaslon = [
+        {
+            nomor: "01",
+            nama: "Andi & Budi",
+            foto: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><circle cx='50' cy='35' r='20' fill='%236366f1'/><path d='M20,80 C20,60 80,60 80,80' fill='%236366f1'/></svg>",
+            visi: "Mewujudkan lingkungan sekolah yang aktif, inovatif, dan berintegritas tinggi.",
+            misi: "Mengoptimalkan kegiatan ekskul serta meningkatkan pemanfaatan teknologi di sekolah.",
+            suara: 0
+        },
+        {
+            nomor: "02",
+            nama: "Citra & Dewi",
+            foto: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><circle cx='50' cy='35' r='20' fill='%23ec4899'/><path d='M20,80 C20,60 80,60 80,80' fill='%23ec4899'/></svg>",
+            visi: "Menciptakan sekolah yang inklusif, kreatif, ramah lingkungan, dan peduli sesama.",
+            misi: "Mengadakan festival seni tahunan dan menggalakkan program zero-plastic waste.",
+            suara: 0
+        }
+    ];
+
+    let pemilihAktif = null;
+    let indeksPaslonTerpilih = null;
+    let generatedOTP = null;
+
+    // RUN TIME INITIALIZATION
+    window.onload = function() {
+        renderBilikSuaraSiswa();
+    };
+
+    function gantiHalaman(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        
+        const adminBtn = document.querySelector('.btn-admin-gate');
+        if(pageId === 'page-utama' || pageId === 'page-admin-dashboard' || pageId === 'page-selesai') {
+            adminBtn.style.display = 'none';
+        } else {
+            adminBtn.style.display = 'flex';
+        }
+
+        if(pageId === 'page-admin-dashboard') {
+            hitungDanRenderGrafik();
+            sinkronisasiFormEdit();
+        }
+    }
+
+    // SIMULASI MINTA OTP
+    function mintaOTP() {
+        const username = document.getElementById('login-username').value.trim();
+        const nisn = document.getElementById('login-nisn').value.trim();
+
+        if(!username || !nisn) {
+            alert("Harap isi Username dan NISN terlebih dahulu!");
+            return;
+        }
+
+        const user = databaseDPT.find(u => u.username === username && u.nisn === nisn);
+        if(!user) {
+            alert("Akun tidak terdaftar di DPT! Silakan buat akun baru.");
+            return;
+        }
+
+        if(user.sudahMemilih) {
+            alert("Akun dengan NISN ini sudah menggunakan hak suaranya!");
+            return;
+        }
+
+        generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+        const otpInput = document.getElementById('login-otp');
+        otpInput.value = generatedOTP;
+        otpInput.style.color = "#34d399";
+        alert("Kode OTP Anda: " + generatedOTP);
+    }
+
+    // PROSES LOGIN
+    function prosesLogin() {
+        const username = document.getElementById('login-username').value.trim();
+        const nisn = document.getElementById('login-nisn').value.trim();
+        const otp = document.getElementById('login-otp').value.trim();
+
+        if(!username || !nisn || !otp) {
+            alert("Semua field login harus diisi!");
+            return;
+        }
+
+        if(otp !== generatedOTP) {
+            alert("Kode OTP / Token tidak valid!");
+            return;
+        }
+
+        const user = databaseDPT.find(u => u.username === username && u.nisn === nisn);
+        
+        if(user) {
+            pemilihAktif = user;
+            gantiHalaman('page-utama');
+            document.getElementById('login-username').value = "";
+            document.getElementById('login-nisn').value = "";
+            document.getElementById('login-otp').value = "";
+            document.getElementById('login-otp').style.color = "#94a3b8";
+            generatedOTP = null;
+        } else {
+            alert("Kredensial salah atau tidak cocok!");
+        }
+    }
+
+    // PROSES REGISTER SISWA BARU
+    function prosesRegister() {
+        const nisn = document.getElementById('reg-nisn').value.trim();
+        const username = document.getElementById('reg-username').value.trim();
+
+        if(!nisn || !username) {
+            alert("Isi data DPT secara lengkap!");
+            return;
+        }
+
+        const cekNisn = databaseDPT.some(u => u.nisn === nisn);
+        if(cekNisn) {
+            alert("NISN sudah terdaftar dalam sistem!");
+            return;
+        }
+
+        databaseDPT.push({
+            nisn: nisn,
+            username: username,
+            sudahMemilih: false
+        });
+
+        alert("Registrasi Berhasil! Silakan Login kembali.");
+        document.getElementById('reg-nisn').value = "";
+        document.getElementById('reg-username').value = "";
+        gantiHalaman('page-login');
+    }
+
+    // RENDER BILIK SUARA KLIEN SISWA
+    function renderBilikSuaraSiswa() {
+        const wrapper = document.getElementById('wrapper-paslon-client');
+        if(!wrapper) return;
+        wrapper.innerHTML = "";
+
+        dataPaslon.forEach((paslon, index) => {
+            const card = document.createElement('div');
+            card.className = "paslon-card";
+            card.innerHTML = `
+                <img src="${paslon.foto}" alt="Foto ${paslon.nama}">
+                <div class="paslon-title">Paslon ${paslon.nomor}</div>
+                <div style="font-weight: 700; font-size:16px; margin-bottom:10px; color:#a5b4fc;">${paslon.nama}</div>
+                <div class="visi-misi">
+                    <strong>Visi:</strong><br>${paslon.visi}<br><br>
+                    <strong>Misi:</strong><br>${paslon.misi}
+                </div>
+                <button class="btn-pilih" onclick="bukaKonfirmasi(${index})">Pilih Paslon ${paslon.nomor}</button>
+            `;
+            wrapper.appendChild(card);
+        });
+    }
+
+    // INTERAKSI MODAL DIALOG
+    function bukaKonfirmasi(index) {
+        indeksPaslonTerpilih = index;
+        const textModal = document.getElementById('konfirmasi-text');
+        textModal.innerText = `Apakah Anda yakin ingin memilih Paslon ${dataPaslon[index].nomor} (${dataPaslon[index].nama})?`;
+        document.getElementById('modal-konfirmasi').classList.add('active');
+    }
+
+    function tutupKonfirmasi() {
+        document.getElementById('modal-konfirmasi').classList.remove('active');
+        indeksPaslonTerpilih = null;
+    }
+
+    // SUBMIT SUARA
+    function submitSuara() {
+        if(indeksPaslonTerpilih !== null && pemilihAktif) {
+            dataPaslon[indeksPaslonTerpilih].suara += 1;
+            pemilihAktif.sudahMemilih = true;
+
+            historyVoting.push({
+                username: pemilihAktif.username,
+                nisn: pemilihAktif.nisn,
+                pilihan: dataPaslon[indeksPaslonTerpilih].nomor
+            });
+
+            tutupKonfirmasi();
+            gantiHalaman('page-selesai');
+
+            let waktu = 5;
+            const cd = document.getElementById('countdown');
+            const interval = setInterval(() => {
+                waktu--;
+                cd.innerText = waktu;
+                if(waktu <= 0) {
+                    clearInterval(interval);
+                    pemilihAktif = null;
+                    gantiHalaman('page-login');
+                }
+            }, 1000);
+        }
+    }
+
+    // LOGIN PORTAL ADMIN
+    function prosesLoginAdmin() {
+        const u = document.getElementById('admin-user').value;
+        const p = document.getElementById('admin-pass').value;
+
+        if(u === 'admin' && p === 'admin123') {
+            gantiHalaman('page-admin-dashboard');
+            document.getElementById('admin-user').value = "";
+            document.getElementById('admin-pass').value = "";
+        } else {
+            alert("Akses Ditolak! Kredensial Admin Salah.");
+        }
+    }
+
+    function logoutAdmin() {
+        gantiHalaman('page-login');
+    }
+
+    // LIVE QUICK COUNT CALCULATION ENGINE
+    function hitungDanRenderGrafik() {
+        const wrapperChart = document.getElementById('wrapper-chart');
+        const wrapperVoters = document.getElementById('wrapper-voters');
+        if(!wrapperChart || !wrapperVoters) return;
+
+        wrapperChart.innerHTML = "";
+        wrapperVoters.innerHTML = "";
+
+        const totalSuaraMasuk = dataPaslon.reduce((sum, p) => sum + p.suara, 0);
+
+        dataPaslon.forEach(paslon => {
+            const persentase = totalSuaraMasuk > 0 ? Math.round((paslon.suara / totalSuaraMasuk) * 100) : 0;
+            
+            const chartItem = document.createElement('div');
+            chartItem.className = "chart-item";
+            chartItem.innerHTML = `
+                <div class="chart-info">
+                    <span>Paslon ${paslon.nomor} (${paslon.nama})</span>
+                    <span>${paslon.suara} Suara (${persentase}%)</span>
+                </div>
+                <div class="bar-outer">
+                    <div class="bar-inner" style="width: ${persentase}%"></div>
+                </div>
+            `;
+            wrapperChart.appendChild(chartItem);
+        });
+
+        if(historyVoting.length === 0) {
+            wrapperVoters.innerHTML = `<div style="text-align:center; color:#64748b; padding:10px 0;">Belum ada suara masuk.</div>`;
+        } else {
+            [...historyVoting].reverse().forEach(log => {
+                const voterItem = document.createElement('div');
+                voterItem.className = "voter-item";
+                voterItem.innerHTML = `
+                    <span class="voter-name">${log.username} <span style="color:#64748b; font-weight:normal;">(${log.nisn})</span></span>
+                    <span class="voter-badge">Memilih Paslon ${log.pilihan}</span>
+                `;
+                wrapperVoters.appendChild(voterItem);
+            });
+        }
+    }
+
+    // SINKRONISASI EDIT FORM ADMIN
+    function sinkronisasiFormEdit() {
+        const index = document.getElementById('select-edit-paslon').value;
+        const target = dataPaslon[index];
+
+        document.getElementById('edit-nama-paslon').value = target.nama;
+        document.getElementById('edit-foto-paslon').value = target.foto;
+        document.getElementById('edit-visi-paslon').value = target.visi;
+        document.getElementById('edit-misi-paslon').value = target.misi;
+    }
+
+    function simpanPerubahanPaslon() {
+        const index = document.getElementById('select-edit-paslon').value;
+        
+        dataPaslon[index].nama = document.getElementById('edit-nama-paslon').value;
+        dataPaslon[index].foto = document.getElementById('edit-foto-paslon').value;
+        dataPaslon[index].visi = document.getElementById('edit-visi-paslon').value;
+        dataPaslon[index].misi = document.getElementById('edit-misi-paslon').value;
+
+        alert(`Data Paslon ${dataPaslon[index].nomor} Berhasil Diperbarui!`);
+        hitungDanRenderGrafik();
+        renderBilikSuaraSiswa();
+    }
+</script>
+
+</body>
+</html>
